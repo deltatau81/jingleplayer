@@ -41,9 +41,12 @@ Manuelle Auswahl wird bei Fehlern nicht still ersetzt.
 ## Hintergründe und Buttondesign
 
 **Presets → Hintergrundbild auswählen…** lädt PNG/JPEG für das aktive Preset.
-**Hintergrundbild entfernen** löscht nur die Zuordnung. Das Bild füllt den
-Kachelbereich proportional mit mittigem Beschnitt. Die dunkle halbtransparente
-Buttonfläche lässt das Bild durchscheinen; individuelle Farben markieren Rahmen.
+**Hintergrundbild entfernen** löscht nur die Zuordnung. Das gesamte Bild wird
+proportional in die verfügbare Soundboard-Fläche eingepasst (Contain), ohne Beschnitt
+oder Verzerrung, horizontal und vertikal zentriert. Freie Flächen behalten die
+bestehende Hintergrundfarbe. Bei Größenänderungen wird vom Originalbild neu skaliert.
+Die dunkle halbtransparente Buttonfläche lässt das Bild durchscheinen; individuelle
+Farben markieren Rahmen.
 Fehlende Bilder erzeugen eine Statusmeldung, die Zuordnung bleibt erhalten.
 
 ## Portable Soundboards

@@ -120,9 +120,18 @@ def test_manual_pool_keeps_transparent_background_and_resize(board, tmp_path):
         rendered = canvas.grab().toImage()
         origin = tile.mapTo(canvas, tile.rect().topLeft())
         ratio = canvas.devicePixelRatioF()
-        pixel = rendered.pixelColor(round((origin.x() + 10) * ratio), round((origin.y() + 10) * ratio))
-        for actual, expected in zip(pixel.getRgb()[:3], (5, 6, 173)):
-            assert abs(actual - expected) <= 2
+        x, y = round((origin.x() + 10) * ratio), round((origin.y() + 10) * ratio)
+        pixel = rendered.pixelColor(x, y)
+        cached = canvas._scaled.toImage()
+        assert cached.pixelColor(cached.width() // 2, cached.height() // 2) == QColor("blue")
+        # Contain can leave a margin under this part of the button; its existing
+        # translucent fill must composite over either the image or canvas color.
+        base = cached.pixelColor(x, y)
+        assert base.alpha() in (0, 255)
+        if not base.alpha():
+            base = canvas.palette().color(canvas.backgroundRole())
+        for actual, tint, background in zip(pixel.getRgb()[:3], (15, 18, 22), base.getRgb()[:3]):
+            assert abs(actual - (tint * 90 / 255 + background * 165 / 255)) <= 2
         assert canvas._scaled.size() == canvas.size() * ratio
 
 

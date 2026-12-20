@@ -198,7 +198,7 @@ def load_background_image(path):
 
 
 class BackgroundCanvas(QWidget):
-    """Paint behind child tiles only, with cached aspect-fill/center-crop scaling."""
+    """Paint the complete image centered behind child tiles with cached contain scaling."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -225,23 +225,20 @@ class BackgroundCanvas(QWidget):
         ratio = self.devicePixelRatioF()
         key = (self.size(), ratio)
         if self._scaled_for != key:
-            # Crop the source before rendering into a viewport-sized cache.
-            # Scaling an extremely wide/tall image first could allocate an
-            # enormous offscreen pixmap even though the window is small.
+            # Fit the complete original into the actual soundboard viewport.
+            # Keep the cache viewport-sized even for extreme source aspect ratios.
             source = QRectF(self.pixmap.rect())
-            aspect = self.width() / self.height()
-            if source.width() / source.height() > aspect:
-                width = source.height() * aspect
-                source = QRectF((source.width() - width) / 2, 0, width, source.height())
-            else:
-                height = source.width() / aspect
-                source = QRectF(0, (source.height() - height) / 2, source.width(), height)
+            viewport = QRectF(self.rect())
+            scale = min(viewport.width() / source.width(), viewport.height() / source.height())
+            width, height = source.width() * scale, source.height() * scale
+            target = QRectF((viewport.width() - width) / 2, (viewport.height() - height) / 2,
+                            width, height)
             self._scaled = QPixmap(self.size() * ratio)
             self._scaled.setDevicePixelRatio(ratio)
             self._scaled.fill(Qt.GlobalColor.transparent)
             cache_painter = QPainter(self._scaled)
             cache_painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, True)
-            cache_painter.drawPixmap(QRectF(self.rect()), self.pixmap, source)
+            cache_painter.drawPixmap(target, self.pixmap, source)
             cache_painter.end()
             self._scaled_for = key
         painter = QPainter(self)

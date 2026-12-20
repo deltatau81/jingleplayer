@@ -22,9 +22,11 @@ Auswahl speichert sofort; Abbruch oder ungültige neue Dateien behalten den alte
 Stand. Duplizieren kopiert den Pfad, nicht das Bild. Löschen eines Presets löscht
 keine externen Bilder. Neue Presets beginnen ohne Hintergrund.
 
-Die Darstellung verwendet einen proportionalen, mittigen Cover-Zuschnitt anhand
-der aktuellen Kachelfläche. Resize verwendet das geladene Bild weiter. Kacheln
-haben unabhängig von der gespeicherten Farbe dieselbe neutrale Innenfläche mit
+Die Darstellung passt das gesamte Bild proportional in die aktuelle Kachelfläche
+ein (Contain), ohne Beschnitt oder Verzerrung und auf beiden Achsen zentriert.
+Freie Flächen behalten die bestehende Hintergrundfarbe. Bei Resize wird vom
+geladenen Originalbild neu skaliert. Kacheln haben unabhängig von der gespeicherten
+Farbe dieselbe neutrale Innenfläche mit
 etwa 35 % Deckkraft. Die gespeicherte Farbe bestimmt nur den deckenden, 3 Pixel
 breiten Rahmen; Farbwerte werden nicht geändert. Transparente Zeilen-Widgets
 lassen das Hintergrundbild durchscheinen. Texte sind weiß mit dunklem Schatten.

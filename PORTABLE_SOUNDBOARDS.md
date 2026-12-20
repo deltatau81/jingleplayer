@@ -82,8 +82,8 @@ Limits: Manifest 1 MiB; höchstens 4096 ZIP-Einträge einschließlich Manifest,
 200:1 und begrenztes ZIP-Zentralverzeichnis vor Indexaufbau. Größen werden vor
 und während des Lesens geprüft. ZIP unterstützt STORED und DEFLATE; eigene Exporte
 verwenden STORED. Bilder: 32 MiB, 40 Megapixel, 16384 Pixel je Dimension,
-einschließlich tatsächlicher Decode-Prüfung. Die vorhandene Cover-Darstellung
-und ihr Resize-Cache ändern sich nicht.
+einschließlich tatsächlicher Decode-Prüfung. Importierte Bilder verwenden ebenfalls
+die vollständige, zentrierte Contain-Darstellung mit Resize-Skalierung vom Originalbild.
 
 ### Fehler, Recovery und Grenzen
 

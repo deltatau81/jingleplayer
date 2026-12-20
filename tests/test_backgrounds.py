@@ -98,11 +98,13 @@ def test_duplicate_and_new_and_preset_switch_backgrounds(context, tmp_path, monk
     assert logic.manage_presets("switch", original_id)["success"]
     context.window._reload_after_import()
     assert context.window.background_canvas.pixmap.toImage().pixelColor(0, 0) == QColor("red")
-    assert context.window.background_canvas.grab().toImage().pixelColor(0, 0) == QColor("red")
+    rendered = context.window.background_canvas.grab().toImage()
+    assert rendered.pixelColor(rendered.width() // 2, rendered.height() // 2) == QColor("red")
     assert logic.manage_presets("switch", blue_id)["success"]
     context.window._reload_after_import()
     assert context.window.background_canvas.pixmap.toImage().pixelColor(0, 0) == QColor("blue")
-    assert context.window.background_canvas.grab().toImage().pixelColor(0, 0) == QColor("blue")
+    rendered = context.window.background_canvas.grab().toImage()
+    assert rendered.pixelColor(rendered.width() // 2, rendered.height() // 2) == QColor("blue")
     assert active(original)["background_image"] == str(red)
     assert len(logic.get_preset_settings()["presets"]) == 3
 
@@ -215,7 +217,7 @@ def test_extreme_aspect_ratio_render_cache_stays_viewport_sized(context):
     canvas.set_background(QPixmap.fromImage(image))
     canvas.resize(100, 100)
     rendered = canvas.grab().toImage()
-    assert rendered.pixelColor(rendered.width() // 2, rendered.height() // 2) == QColor("red")
+    assert not rendered.isNull()
     assert canvas._scaled.size() == canvas.size() * canvas.devicePixelRatioF()
     canvas.close()
 
@@ -230,7 +232,7 @@ def test_failed_save_never_changes_image_or_mutates_document(context, tmp_path, 
     assert context.messages[-1][1] == "Hintergrundbild nicht gespeichert"
 
 
-def test_cover_center_crop_and_resize_use_cached_image(context, tmp_path, monkeypatch):
+def test_contain_shows_both_edges_and_resize_uses_cached_original(context, tmp_path, monkeypatch):
     # 2:1 image: red/green/blue bands, with the middle half green.
     image = QImage(200, 100, QImage.Format.Format_RGB32)
     image.fill(QColor("green"))
@@ -246,11 +248,15 @@ def test_cover_center_crop_and_resize_use_cached_image(context, tmp_path, monkey
     canvas.resize(100, 100)
     rendered = canvas.grab().toImage()
     assert rendered.pixelColor(rendered.width() // 2, rendered.height() // 2) == QColor("green")
-    assert rendered.pixelColor(1, rendered.height() // 2) == QColor("green")
-    canvas.resize(200, 50)
-    rendered = canvas.grab().toImage()
     assert rendered.pixelColor(1, rendered.height() // 2) == QColor("red")
     assert rendered.pixelColor(rendered.width() - 2, rendered.height() // 2) == QColor("blue")
+    assert rendered.pixelColor(rendered.width() // 2, 1) == canvas.palette().color(canvas.backgroundRole())
+    canvas.resize(200, 50)
+    rendered = canvas.grab().toImage()
+    ratio = canvas.devicePixelRatioF()
+    assert rendered.pixelColor(round(51 * ratio), rendered.height() // 2) == QColor("red")
+    assert rendered.pixelColor(round(148 * ratio), rendered.height() // 2) == QColor("blue")
+    assert rendered.pixelColor(1, rendered.height() // 2) == canvas.palette().color(canvas.backgroundRole())
     assert canvas._scaled.width() >= canvas.width() and canvas._scaled.height() >= canvas.height()
     assert canvas.pixmap.size() == image.size()
     canvas.close()
@@ -268,7 +274,7 @@ def test_image_is_below_translucent_clickable_tiles_and_outside_toolbar(context,
     image = window.background_canvas.grab().toImage()
     origin = tile.mapTo(window.background_canvas, tile.rect().topLeft())
     ratio = window.background_canvas.devicePixelRatioF()
-    pixel = image.pixelColor(round((origin.x() + 10) * ratio), round((origin.y() + 10) * ratio))
+    pixel = image.pixelColor(round((origin.x() + 10) * ratio), round((origin.y() + tile.height() / 2) * ratio))
     # Neutral overlay over the yellow image, independent of the saved color.
     for actual, tint, background in zip(pixel.getRgb()[:3], (15, 18, 22), (255, 255, 0)):
         assert abs(actual - (tint * 90 / 255 + background * 165 / 255)) <= 2
@@ -281,7 +287,7 @@ def test_image_is_below_translucent_clickable_tiles_and_outside_toolbar(context,
 
 
 @pytest.mark.parametrize("sizes", [((300, 100), (100, 300)), ((257, 173), (401, 199))])
-def test_cover_preserves_circle_geometry_across_resize(context, sizes):
+def test_contain_preserves_circle_geometry_across_resize(context, sizes):
     image = QImage(400, 400, QImage.Format.Format_RGB32)
     image.fill(QColor("white"))
     painter = QPainter(image)
@@ -294,16 +300,111 @@ def test_cover_preserves_circle_geometry_across_resize(context, sizes):
     for width, height in sizes:
         canvas.resize(width, height)
         rendered = canvas.grab().toImage()
+        cached = canvas._scaled.toImage()
         points = [(x, y) for y in range(rendered.height()) for x in range(rendered.width())
-                  if rendered.pixelColor(x, y).red() < 50]
+                  if cached.pixelColor(x, y).alpha() > 200
+                  and rendered.pixelColor(x, y).red() < 50]
         xs, ys = zip(*points)
         diameter_x = max(xs) - min(xs) + 1
         diameter_y = max(ys) - min(ys) + 1
         assert abs(diameter_x - diameter_y) <= 2
-        expected = 60 * max(width / 400, height / 400) * canvas.devicePixelRatioF()
+        expected = 60 * min(width / 400, height / 400) * canvas.devicePixelRatioF()
         assert abs(diameter_x - expected) <= 2
         assert abs((max(xs) + min(xs)) / 2 - rendered.width() / 2) <= 2
         assert abs((max(ys) + min(ys)) / 2 - rendered.height() / 2) <= 2
+
+
+@pytest.mark.parametrize("source_size", [(120, 120), (80, 240), (240, 80)])
+@pytest.mark.parametrize("viewport_size", [(200, 200), (320, 160), (160, 320), (257, 173)])
+def test_contain_entire_image_centered_with_background_bars(context, source_size, viewport_size):
+    image = QImage(*source_size, QImage.Format.Format_RGB32)
+    painter = QPainter(image)
+    colors = [QColor(name) for name in ("red", "green", "blue", "yellow")]
+    width, height = source_size
+    for (x, y), color in zip(((0, 0), (1, 0), (0, 1), (1, 1)), colors):
+        painter.fillRect(x * width // 2, y * height // 2, width // 2, height // 2, color)
+    painter.end()
+    canvas = gui.BackgroundCanvas()
+    palette = canvas.palette()
+    background = QColor("#26374b")
+    palette.setColor(canvas.backgroundRole(), background)
+    canvas.setPalette(palette)
+    canvas.resize(*viewport_size)
+    canvas.set_background(QPixmap.fromImage(image))
+    rendered = canvas.grab().toImage()
+    cached = canvas._scaled.toImage()
+    ratio = canvas.devicePixelRatioF()
+    scale = min(canvas.width() / width, canvas.height() / height)
+    fitted_width, fitted_height = width * scale, height * scale
+    left = (canvas.width() - fitted_width) / 2
+    top = (canvas.height() - fitted_height) / 2
+    # All four outer source regions survive, including both formerly cropped edges.
+    for (x, y), color in zip(((.05, .05), (.95, .05), (.05, .95), (.95, .95)), colors):
+        assert rendered.pixelColor(int((left + x * fitted_width) * ratio),
+                                   int((top + y * fitted_height) * ratio)) == color
+    xs = [x for x in range(cached.width()) if cached.pixelColor(x, cached.height() // 2).alpha()]
+    ys = [y for y in range(cached.height()) if cached.pixelColor(cached.width() // 2, y).alpha()]
+    assert abs(len(xs) - fitted_width * ratio) <= 2
+    assert abs(len(ys) - fitted_height * ratio) <= 2
+    assert abs(xs[0] - (cached.width() - 1 - xs[-1])) <= 1
+    assert abs(ys[0] - (cached.height() - 1 - ys[-1])) <= 1
+    if left > 2:
+        assert rendered.pixelColor(0, rendered.height() // 2) == background
+        assert rendered.pixelColor(rendered.width() - 1, rendered.height() // 2) == background
+    if top > 2:
+        assert rendered.pixelColor(rendered.width() // 2, 0) == background
+        assert rendered.pixelColor(rendered.width() // 2, rendered.height() - 1) == background
+    canvas.close()
+
+
+def test_contain_resize_matches_fresh_render_from_original(context):
+    image = QImage(127, 191, QImage.Format.Format_RGB32)
+    image.fill(QColor("white"))
+    painter = QPainter(image)
+    for x in range(0, image.width(), 3):
+        painter.fillRect(x, 0, 1, image.height(), QColor("black"))
+    painter.end()
+    original = QPixmap.fromImage(image)
+    canvas = gui.BackgroundCanvas()
+    canvas.set_background(original)
+    original_key = canvas.pixmap.cacheKey()
+    for width, height in ((320, 240), (41, 63), (800, 600), (173, 257), (320, 240)):
+        canvas.resize(width, height)
+        canvas.grab()
+        fresh = gui.BackgroundCanvas()
+        fresh.resize(width, height)
+        fresh.set_background(original)
+        fresh.grab()
+        assert canvas._scaled.toImage() == fresh._scaled.toImage()
+        assert canvas.pixmap.cacheKey() == original_key
+        assert canvas.pixmap.toImage() == image
+        fresh.close()
+    canvas.close()
+
+
+def test_contain_preserves_image_alpha_and_existing_canvas_color(context):
+    image = QImage(80, 160, QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    color = QColor(200, 100, 50, 128)
+    painter.fillRect(40, 0, 40, 160, color)
+    painter.end()
+    canvas = gui.BackgroundCanvas()
+    canvas.resize(200, 160)
+    palette = canvas.palette()
+    background = QColor("#26374b")
+    palette.setColor(canvas.backgroundRole(), background)
+    canvas.setPalette(palette)
+    canvas.set_background(QPixmap.fromImage(image))
+    rendered = canvas.grab().toImage()
+    ratio = canvas.devicePixelRatioF()
+    # Margin and transparent image pixels both reveal the unchanged canvas color.
+    for x in (10, 70, 190):
+        assert rendered.pixelColor(round(x * ratio), round(80 * ratio)) == background
+    pixel = rendered.pixelColor(round(120 * ratio), round(80 * ratio))
+    for actual, foreground, base in zip(pixel.getRgb()[:3], color.getRgb()[:3], background.getRgb()[:3]):
+        assert abs(actual - (foreground * 128 / 255 + base * 127 / 255)) <= 1
+    canvas.close()
 
 
 def test_resize_and_rebuild_use_actual_canvas_and_hide_old_rows(context, tmp_path, monkeypatch):
@@ -323,6 +424,12 @@ def test_resize_and_rebuild_use_actual_canvas_and_hide_old_rows(context, tmp_pat
         assert not canvas.grab().isNull()
         assert canvas._scaled_for == (canvas.size(), canvas.devicePixelRatioF())
         assert canvas._scaled.size() == canvas.size() * canvas.devicePixelRatioF()
+        cached = canvas._scaled.toImage()
+        xs = [x for x in range(cached.width()) if cached.pixelColor(x, cached.height() // 2).alpha()]
+        ys = [y for y in range(cached.height()) if cached.pixelColor(cached.width() // 2, y).alpha()]
+        scale = min(canvas.width() / canvas.pixmap.width(), canvas.height() / canvas.pixmap.height())
+        assert abs(len(xs) - canvas.pixmap.width() * scale * canvas.devicePixelRatioF()) <= 2
+        assert abs(len(ys) - canvas.pixmap.height() * scale * canvas.devicePixelRatioF()) <= 2
         assert all(not row.autoFillBackground() for row in window.row_widgets)
 
 
@@ -362,7 +469,10 @@ def test_neutral_fill_and_custom_borders_preserve_values_and_controls(context):
 @pytest.mark.parametrize("saved_color", ["SystemButtonFace", "#ffff00", "#123456", "#80ff0000"])
 def test_real_canvas_composites_neutral_fill_with_colored_border(context, background, saved_color):
     window = context.window
-    image = QImage(20, 20, QImage.Format.Format_RGB32)
+    window.show()
+    context.app.processEvents()
+    # Isolate button compositing from letterboxing by matching the viewport.
+    image = QImage(window.background_canvas.size(), QImage.Format.Format_RGB32)
     image.fill(QColor(background))
     window.background_canvas.set_background(QPixmap.fromImage(image))
     tile = window.jingle_tiles[0]

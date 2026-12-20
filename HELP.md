@@ -76,8 +76,10 @@ Bild hinter den Kacheln; Abbruch des Dateidialogs ändert nichts.
 
 Jedes Preset hat seine eigene Zuordnung. Duplizieren übernimmt sie; neue Presets
 beginnen ohne Bild. Beim Wechsel und Neustart wird die passende Zuordnung geladen.
-Das Bild füllt den Kachelbereich ohne Verzerrung, überstehende Teile werden mittig
-abgeschnitten. Fenstergrößenänderungen verwenden das geladene Bild weiter.
+Das gesamte Bild wird proportional in die tatsächlich verfügbare Kachelfläche
+eingepasst (Contain), ohne Beschnitt oder Verzerrung und horizontal sowie vertikal
+zentriert. Freie Flächen zeigen die bestehende Hintergrundfarbe. Bei jeder
+Fenstergrößenänderung wird erneut vom geladenen Originalbild aus skaliert.
 Alle Kacheln haben eine neutrale, dunkle Innenfläche mit etwa 35 % Deckkraft.
 Eigene Buttonfarben bleiben gespeichert und färben nur den deckenden, 3 Pixel
 breiten Rahmen. Das Bild scheint durch die Buttonreihen hindurch. Weiße Texte
@@ -95,7 +97,8 @@ je Dimension. Sehr große Bilder können beim ersten Laden kurz Rechenzeit benö
 
 Der normale ZIP-Export enthält auch sämtliche Hintergrundbilder. Bei Import werden
 sie dauerhaft nach `imported_soundboards/<paketname>-<uuid>/backgrounds/` im
-Jingleplayer-Datenordner kopiert. Ihre Cover-Darstellung bleibt unverändert.
+Jingleplayer-Datenordner kopiert. Auch importierte Bilder werden vollständig und
+zentriert mit Contain dargestellt.
 Nur das alte Ordnerformat enthält keine Bilder.
 
 ### Jingle-Kacheln
