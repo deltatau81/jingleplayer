@@ -184,7 +184,7 @@ Die Konfiguration liegt auf allen Plattformen unter `~/.jingleplayer/jingleplaye
 C:\Users\<Benutzer>\.jingleplayer\jingleplayer_settings.json
 ```
 
-Jingleplayer 1.1.0-rc1 verwendet lokal Settingsschema 3. Der normale ZIP-Export verwendet Paketversion 3; nur das alte Ordnerformat verwendet Paketversion 1 mit Board-Schema 2. Gespeichert werden unter anderem:
+Jingleplayer 1.1.0-rc2 verwendet lokal Settingsschema 3. Der normale ZIP-Export verwendet Paketversion 3; nur das alte Ordnerformat verwendet Paketversion 1 mit Board-Schema 2. Gespeichert werden unter anderem:
 
 - Texte, Farben und Audiodateien aller 50 Jingle-Plätze
 - individuelle Jingle-Lautstärken
@@ -347,6 +347,6 @@ Normalerweise wird die aktive Umrandung beim Stoppen oder natürlichen Ende auto
 
 Jingleplayer verwendet pygame für die Audiowiedergabe und PySide6 für die Benutzeroberfläche. Laufende Jingles werden über getrennte Mixer-Kanäle verwaltet, sodass sie gleichzeitig abgespielt und unabhängig voneinander gestoppt oder ausgeblendet werden können.
 
-**Stand:** November 2026
+**Stand:** Dezember 2026
 
-**Anwendung:** Jingleplayer 1.1.0-rc1
+**Anwendung:** Jingleplayer 1.1.0-rc2

@@ -182,4 +182,4 @@ Die Tests decken reine Migration/CRUD, atomare Persistenz, OS-Locks, konkurriere
 
 ## Anwendungsrelease
 
-1.1.0-rc1 ist die Anwendungsfassung; Settings-Schema 3 und Paketversionen bleiben unverändert. Buildstatus und Plattformgrenzen: [RELEASE.md](RELEASE.md).
+1.1.0-rc2 ist die Anwendungsfassung; Settings-Schema 3 und Paketversionen bleiben unverändert. Buildstatus und Plattformgrenzen: [RELEASE.md](RELEASE.md).

@@ -370,6 +370,6 @@ Bis diese Ergebnisse tatsächlich vorliegen, ist native macOS-/plattformübergre
 Freigabereife nicht bestätigt. Auch erfolgreiche Dummy-/Offscreen-Tests ersetzen
 weder echte Audiohardware noch native Dialog- und Bundletests.
 
-## Release Candidate 1.1.0-rc1
+## Release Candidate 1.1.0-rc2
 
 Anwendungsfassung, Settings-Schema 3 und Paketformat 3 sind unabhängig. Der neue manuelle Release-Workflow erzeugt versionierte Plattformarchive mit SHA256 ohne Veröffentlichung. Aktueller Build-/Abnahmestand und akzeptiertes macOS-/Linux-Restrisiko: [RELEASE.md](RELEASE.md).

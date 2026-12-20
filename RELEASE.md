@@ -1,4 +1,49 @@
-# Release-Vorbereitung 1.1.0-rc1
+# Release-Vorbereitung 1.1.0-rc2
+
+## Aktueller Release Candidate rc2
+
+Stand 20.12.2026: Die zentrale Anwendungsfassung in `jingleplayer_version.py` ist
+`1.1.0-rc2`. Tag-Konvention: annotierter Tag `v1.1.0-rc2`, entsprechend rc1.
+Veröffentlichung als GitHub-Pre-Release auf Basis von `feature/macos-support`;
+kein Merge nach `main`. [Changelog](CHANGELOG.md), [Release Notes](RELEASE_NOTES_v1.1.0-rc2.md).
+
+Enthalten ist die Contain-Korrektur aus `3cbe82c`. Die vollständigen manuellen
+Windows-Funktionstests dieses Funktionsstands wurden vom Anwender erfolgreich
+bestätigt. Eine gesonderte manuelle Abnahme der danach gebauten rc2-Binärdateien
+liegt damit nicht vor. **Manueller macOS-GUI-/Audiotest ausstehend**; native
+Linux-GUI-/Audiotests ebenfalls nicht durchgeführt. Automatisierte native Builds
+und Offscreen-/Dummy-Smoke-Tests sind getrennt von manuellen Plattformtests.
+
+Die bestehenden Workflows wurden geprüft: `tests.yml` validiert fünf OS-/Python-
+Kombinationen; `release-build.yml` validiert vier native Runner und baut erst nach
+allen erfolgreichen Validierungsjobs. Der unveränderte `verify_frozen.py` prüft
+die eingefrorene Anwendung aus einem fremden Arbeitsverzeichnis. Archivierung
+und SHA256 folgen vor dem Actions-Upload. `macos.yml` bleibt als separater
+nativer arm64-/x86_64-Workflow erhalten. Keine Änderung der Build-Infrastruktur.
+
+Für rc2 werden folgende neue Artefakte erzeugt (jeweils zusätzlich `.sha256`):
+
+| Plattform | Installationsarchiv |
+| --- | --- |
+| Windows x86_64 | `Jingleplayer-1.1.0-rc2-Windows-x86_64-unsigned.zip` |
+| macOS arm64 | `Jingleplayer-1.1.0-rc2-Darwin-arm64-unsigned.zip` |
+| macOS x86_64 | `Jingleplayer-1.1.0-rc2-Darwin-x86_64-unsigned.zip` |
+| Linux x86_64 | `Jingleplayer-1.1.0-rc2-Linux-x86_64-unsigned.tar.gz` |
+
+Die Archive des exakten Release-Commits müssen vor Veröffentlichung auf Integrität,
+SHA256, enthaltene Programme und Architektur geprüft werden. Windows wird zusätzlich
+aus dem heruntergeladenen Archiv mit `--build-smoke-test` gestartet. macOS-Starttests
+laufen nativ in CI; lokal kann hier nur die Bundle-/Mach-O-Struktur geprüft werden.
+Keine Herausgebersignierung/Notarisierung. Settings- und Paketversionen unverändert.
+Lokale rc2-Abnahme: vollständige Suite unter Windows/Python 3.13.7:
+**827 bestanden, 21 übersprungen**, eine bestehende pygame/pkg_resources-Warnung.
+`pip check`, Bash-/PowerShell-Syntax, Workflow-Struktur, Dokumentationslinks und
+`git diff --check` erfolgreich. Vollständiges Log lokal: `build/rc2-full-tests.txt`.
+
+Die folgenden Abschnitte halten die frühere rc1-Vorbereitung und damaligen
+Prüfstände als Historie fest; ihre alten Testzahlen/Restriktionen sind keine rc2-Abnahme.
+
+## Historische Vorbereitung und Prüfungen zu rc1
 
 ## Preset-Konflikttest nach Linux-Run 44812198703
 
