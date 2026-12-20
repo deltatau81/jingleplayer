@@ -73,6 +73,11 @@ Write-Host ""
 Write-Host "[6/6] Jingleplayer.exe erstellen"
 
 New-Item -ItemType Directory -Force -Path $SpecDir | Out-Null
+$VersionFile = Join-Path $BuildDir "windows-version.txt"
+python (Join-Path $ProjectRoot "build_release_metadata.py") windows "$VersionFile"
+if ($LASTEXITCODE -ne 0) {
+    throw "Versionsmetadaten konnten nicht erzeugt werden."
+}
 
 python -m PyInstaller `
     --noconfirm `
@@ -81,6 +86,7 @@ python -m PyInstaller `
     --onefile `
     --windowed `
     --name "Jingleplayer" `
+    --version-file "$VersionFile" `
     --icon "$Icon" `
     --add-data "$Icon;assets" `
     --add-data "$HelpFile;." `

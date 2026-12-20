@@ -7,6 +7,10 @@ Soundboard-Fläche eingepasst (Contain). Das Bild bleibt horizontal und vertikal
 zentriert, ohne Beschnitt oder Verzerrung. Freie Flächen verwenden die bestehende
 Hintergrundfarbe. Bei Größenänderungen wird erneut vom Originalbild skaliert.
 
+Windows-Dateiversion und macOS-Bundlemetadaten werden ebenfalls aus der zentralen
+Anwendungsfassung abgeleitet. Die macOS-Metadaten enthalten 1.1.0 / 1.1.0fc2
+und die vollständige Anwendungsfassung 1.1.0-rc2.
+
 Transparenz, Button-Layouts, Presets, Audio-Pools und Audiofunktionen bleiben erhalten.
 Neue Regressionstests prüfen quadratische, hochformatige und querformatige Bilder,
 alle Bildränder, unverzerrte Kreise, Transparenz, wiederholte Größenänderungen und
@@ -34,7 +38,7 @@ Windows: `Jingleplayer.exe` starten. macOS: passende Architektur wählen und
 ## Teststatus
 
 - Vollständige lokale Testsuite unter Windows / Python 3.13.7:
-  **827 bestanden, 21 übersprungen**, eine bestehende pygame/pkg_resources-Warnung.
+  **835 bestanden, 21 übersprungen**, eine bestehende pygame/pkg_resources-Warnung.
 - Die Hintergrund-/Audio-Pool-Regressionen wurden vor der Versionsanhebung bei
   100 %, 150 % und 200 % Displayskalierung geprüft: jeweils 76 bestanden.
 

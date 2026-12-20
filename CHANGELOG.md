@@ -9,6 +9,8 @@
 - Regressionstests für quadratische, hochformatige und querformatige Bilder,
   unverzerrte Geometrie, Transparenz, Resize und Displayskalierung 100/150/200 %.
 - Benutzerhilfe, Preset- und Paketdokumentation beschreiben die Contain-Darstellung.
+- Windows-Dateiversion und macOS-Bundlemetadaten werden aus der zentralen
+  Anwendungsfassung erzeugt; PyInstallers macOS-Standardversion 0.0.0 entfällt.
 - Manuelle Windows-Funktionstests des korrigierten Funktionsstands `3cbe82c` laut
   Anwender vollständig erfolgreich. Manuelle macOS-GUI-/Audioprüfung ausstehend;
   native Linux-GUI-/Audioprüfung ebenfalls nicht durchgeführt.

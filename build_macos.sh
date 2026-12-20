@@ -51,8 +51,7 @@ cd -- "$project_root"
 
 printf 'Building Jingleplayer for %s with %s\n' "$native_arch" "$python_bin"
 # No Developer ID identity or notarization is configured. PyInstaller may ad-hoc sign.
-"$python_bin" -m PyInstaller \
-    --noconfirm \
+"$python_bin" -m PyInstaller.utils.cliutils.makespec \
     --onedir \
     --windowed \
     --name "Jingleplayer" \
@@ -61,10 +60,14 @@ printf 'Building Jingleplayer for %s with %s\n' "$native_arch" "$python_bin"
     --icon "$icns_file" \
     --add-data "$help_file:." \
     --add-data "$ico_file:assets" \
-    --workpath "$work_dir" \
     --specpath "$spec_dir" \
-    --distpath "$dist_dir" \
-    "$entry_point" || fail "PyInstaller failed. Review its diagnostics above; no dependencies were installed by this script."
+    "$entry_point" || fail "PyInstaller spec generation failed."
+
+# Set native versions before BUNDLE assembly and its normal ad-hoc signing.
+"$python_bin" "$project_root/build_release_metadata.py" macos "$spec_dir/Jingleplayer.spec"
+"$python_bin" -m PyInstaller --noconfirm \
+    --workpath "$work_dir" --distpath "$dist_dir" \
+    "$spec_dir/Jingleplayer.spec" || fail "PyInstaller failed. Review its diagnostics above; no dependencies were installed by this script."
 
 app_path="$dist_dir/Jingleplayer.app"
 [[ -d "$app_path" ]] || fail "PyInstaller completed without producing the expected bundle: $app_path"

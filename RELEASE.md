@@ -19,7 +19,18 @@ Kombinationen; `release-build.yml` validiert vier native Runner und baut erst na
 allen erfolgreichen Validierungsjobs. Der unveränderte `verify_frozen.py` prüft
 die eingefrorene Anwendung aus einem fremden Arbeitsverzeichnis. Archivierung
 und SHA256 folgen vor dem Actions-Upload. `macos.yml` bleibt als separater
-nativer arm64-/x86_64-Workflow erhalten. Keine Änderung der Build-Infrastruktur.
+nativer arm64-/x86_64-Workflow erhalten. Weiterhin dieselbe PyInstaller-Build-Infrastruktur.
+
+Native Versionsmetadaten werden mit `build_release_metadata.py` aus `APP_VERSION`
+erzeugt. Windows erhält numerisch 1.1.0.2, die sichtbare Datei-/Produktversion
+1.1.0-rc2 und das Prerelease-Flag. macOS verwendet CFBundleShortVersionString 1.1.0,
+CFBundleVersion 1.1.0fc2 und JingleplayerVersion 1.1.0-rc2 gemäß den
+[Apple-Versionsformaten](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html).
+Der macOS-Build erzeugt weiterhin seine Spec mit PyInstaller, setzt darin die
+Metadaten vor BUNDLE-Assembly/Ad-hoc-Signierung und baut erst danach. Keine
+nachträgliche Änderung signierter Bundleinhalte; Linux-Build bleibt unverändert.
+Regressionstests prüfen die Windows-Ressource und eine tatsächlich generierte
+macOS-Spec einschließlich unveränderter Ressourcen/Architektur/Bundle-ID.
 
 Für rc2 werden folgende neue Artefakte erzeugt (jeweils zusätzlich `.sha256`):
 
@@ -36,7 +47,7 @@ aus dem heruntergeladenen Archiv mit `--build-smoke-test` gestartet. macOS-Start
 laufen nativ in CI; lokal kann hier nur die Bundle-/Mach-O-Struktur geprüft werden.
 Keine Herausgebersignierung/Notarisierung. Settings- und Paketversionen unverändert.
 Lokale rc2-Abnahme: vollständige Suite unter Windows/Python 3.13.7:
-**827 bestanden, 21 übersprungen**, eine bestehende pygame/pkg_resources-Warnung.
+**835 bestanden, 21 übersprungen**, eine bestehende pygame/pkg_resources-Warnung.
 `pip check`, Bash-/PowerShell-Syntax, Workflow-Struktur, Dokumentationslinks und
 `git diff --check` erfolgreich. Vollständiges Log lokal: `build/rc2-full-tests.txt`.
 
