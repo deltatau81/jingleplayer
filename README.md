@@ -1,182 +1,150 @@
 # Jingleplayer
 
-Jingleplayer is a Windows desktop soundboard and jingle player built with Python, PySide6, and pygame. It provides configurable jingle buttons across up to 50 persistent slots, simultaneous playback, individual jingle volume, fadeout, and persistent settings.
+Jingleplayer ist ein Desktop-Soundboard für Jingles, Veranstaltungen, Podcasts und
+Live-Einsätze mit Python, PySide6 und pygame. Version: **1.1.0-rc2**.
+Der Release Candidate wird als **öffentlicher Pre-Release** bereitgestellt:
+[v1.1.0-rc2 und Installationsarchive](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0-rc2).
 
-## Project structure
+## Funktionen
 
-- `jingleplayer_app.py` – stable production entry point
-- `jingleplayer_gui_pyside6.py` – production PySide6 interface
-- `jingleplayer_gui_tkinter.py` – legacy/fallback interface
-- `jingleplayer_logic.py` – shared audio and settings logic
-- `HELP.md` – German user manual bundled with the application
-- `AUDIO_ENGINE.md` – technical audio-engine documentation
-- `build_windows.ps1` – authoritative Windows build procedure
+- Bis zu 50 dauerhaft gespeicherte Buttons **pro Preset** in fünf konfigurierbaren Reihen.
+- Mehrere unabhängige Presets mit eigenem Layout, Fadeout und Hintergrundbild.
+- MP3/WAV, parallele Wiedergabe und individuelle Lautstärke von −10 bis +10 dB.
+- Audio-Pools mit sequenzieller, zufälliger oder manueller Dateiauswahl.
+- Halbtransparente Buttons mit individuell farbigen Rahmen.
+- Vollständige portable Soundboard-ZIP-Pakete mit allen Presets, Audio-Pools und Bildern.
 
-## Features
+Ein Linksklick startet den Sound; erneutes Klicken stoppt oder blendet ihn aus.
+Rechtsklick öffnet **Jingle bearbeiten**. Natürliches Soundende startet keine
+weitere Datei. Es gibt keine globale STOP-ALL-Schaltfläche.
 
-### Jingle layout
+## Presets
 
-- Five configurable rows
-- 0–10 visible tiles per row
-- 50 persistent jingle slots in total
-- Custom text, color, audio file, and individual volume for every slot
-- Responsive tile widths and configurable tile height
+Auswahl im Hauptfenster; **Presets → Neu…**, **Duplizieren…**, **Umbenennen…** und
+**Löschen…** verwalten die Boards. Beim Wechsel wird Wiedergabe gestoppt.
+Das letzte Preset bleibt geschützt. Löschen entfernt keine Mediendateien.
+Ausgeblendete Slots bleiben gespeichert. [Details](PRESETS.md).
 
-Reducing the number of visible tiles does not discard hidden slot configurations. Increasing the row counts later restores those slots.
+## Audio-Pools
 
-### Playback
+Im Buttondialog **Audio-Pool** auswählen. **Hinzufügen…**, **Entfernen**,
+**Leeren**, **Nach oben** und **Nach unten** bearbeiten die Liste.
+**Speichern** übernimmt Änderungen, **Abbrechen** verwirft sie.
 
-- MP3 and WAV support
-- Independent simultaneous playback of multiple jingles
-- Independent playback of the same audio file from different tiles
-- Channel-specific fadeout
-- Automatic detection of natural playback completion
-- Sound caching by normalized file path
+- **Sequenziell:** Jeder erfolgreiche Start verwendet die nächste Datei.
+- **Zufällig:** Keine direkte Wiederholung, wenn eine andere Datei abspielbar ist.
+- **Manuell:** Dateiauswahl im Dialog oder direkt am Button; bleibt nach Neustart
+  erhalten. Auswählen startet keinen Sound und ersetzt keinen laufenden Sound.
 
-Left-clicking an inactive tile starts its jingle. Clicking the same tile while it is playing stops or fades only that jingle; other active jingles continue unaffected. An active border represents the playing state and is cleared when playback stops or ends naturally.
+Automatische Modi überspringen unbrauchbare Dateien mit Statusmeldung.
+Manuelle Auswahl wird bei Fehlern nicht still ersetzt.
 
-There is intentionally no global STOP ALL control.
+## Hintergründe und Buttondesign
 
-### Volume and fadeout
+**Presets → Hintergrundbild auswählen…** lädt PNG/JPEG für das aktive Preset.
+**Hintergrundbild entfernen** löscht nur die Zuordnung. Das gesamte Bild wird
+proportional in die verfügbare Soundboard-Fläche eingepasst (Contain), ohne Beschnitt
+oder Verzerrung, horizontal und vertikal zentriert. Freie Flächen behalten die
+bestehende Hintergrundfarbe. Bei Größenänderungen wird vom Originalbild neu skaliert.
+Die dunkle halbtransparente Buttonfläche lässt das Bild durchscheinen; individuelle
+Farben markieren Rahmen.
+Fehlende Bilder erzeugen eine Statusmeldung, die Zuordnung bleibt erhalten.
 
-The main window provides a global volume slider from 0–100%. Each jingle also has an individual adjustment from -10 dB to +10 dB in its editor. Volume changes are applied to already running channels.
+## Portable Soundboards
 
-The global fadeout duration is configured in milliseconds and applies when an individual playing tile is stopped.
+Portable Soundboard-ZIP-Pakete enthalten Konfiguration und Medien zum Austausch
+zwischen Jingleplayer-Installationen. Sie werden in der Anwendung importiert und
+sind keine Installationsarchive für das Programm.
 
-### Jingle editor
+**Soundboard → Soundboard exportieren...** erstellt eine neue ZIP-Datei mit allen
+Presets, 50 Slots je Preset, vollständigen Pools und Bildern. Fehlende/unlesbare
+Medien brechen den Export ab. **Soundboard importieren...** zeigt eine Vorschau
+und fügt nach Bestätigung Presets mit neuen IDs und eindeutigen Namen hinzu.
+Lokale Fenstergröße, Gesamtlautstärke und letzter Audioordner bleiben erhalten.
+Medien werden unabhängig vom Quellarchiv dauerhaft unter
+`~/.jingleplayer/imported_soundboards/<paketname>-<uuid>/` abgelegt.
+Wiederholter Import erstellt einen eigenen Ordner. Preset-Löschung löscht keine Medien.
 
-Right-click a tile to edit:
+Das bisherige Ordnerformat bleibt über **Alten Paketordner importieren...** und
+**Einzelboard exportieren (altes Format)...** verfügbar. Mehrdatei-Pools und Bilder
+gehören ins neue ZIP-Format. [Formate und Wiederherstellung](PORTABLE_SOUNDBOARDS.md).
 
-- jingle name/text
-- MP3 or WAV file
-- tile color
-- individual dB adjustment
+## Installation
 
-Audio selection uses the native file dialog. The directory of the most recently browsed audio file is remembered automatically. **Speichern** applies the changes; **Abbrechen**, Escape, and the window close button discard them.
+Die manuell gestartete [Release-Build-Pipeline](.github/workflows/release-build.yml)
+stellt nach erfolgreicher Validierung Archive und SHA256-Dateien als
+GitHub-Actions-Artefakte bereit (14 Tage). Diese Installationsarchive enthalten die
+Anwendung; sie sind von den oben beschriebenen portablen Soundboard-ZIP-Paketen
+zu unterscheiden. Der Release Candidate ist als öffentlicher GitHub-Prerelease v1.1.0-rc2 verfügbar.
 
-### Settings and help
+Die historische rc1-Abnahme im [GitHub-Actions-Lauf 44815755125](https://github.com/deltatau81/jingleplayer/actions/runs/44815755125)
+war erfolgreich: alle acht Jobs sowie die Integritäts- und SHA256-Prüfungen der
+vier Release-Archive für Windows x86_64, Linux x86_64, macOS arm64 und macOS x86_64.
+Die rc2-CI-Ergebnisse und Prüfsummen werden im Pre-Release dokumentiert.
+Automatisierte Validierung ersetzt keine nativen GUI-/Audioprüfungen.
 
-The **Einstellungen** dialog controls:
+Alle Builds sind ohne Herausgeberzertifikat; macOS ist nicht notarisiert.
+Architektur, Systemvoraussetzungen, Buildbefehle und Prüfschritte: [RELEASE.md](RELEASE.md).
 
-- fadeout duration
-- the visible tile count for each of the five rows
-- tile/button height
+Im [Pre-Release v1.1.0-rc2](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0-rc2)
+das zur Plattform und Architektur passende Installationsarchiv und seine
+`.sha256`-Datei herunterladen. Alternativ stehen beide im Bereich **Artifacts**
+des zugehörigen rc2-Buildlaufs bereit; dort zunächst den GitHub-Artefaktcontainer
+entpacken, um das eigentliche Installationsarchiv und die Prüfsumme zu erhalten.
+Die SHA256-Prüfsumme vor dem Entpacken des Installationsarchivs vergleichen;
+Prüfbefehle stehen in [RELEASE.md](RELEASE.md). Anschließend wie folgt starten:
 
-At least one tile must remain visible. Successfully saved layout changes take effect immediately without restarting the application.
+| Plattform | Installationsarchiv und Start |
+| --- | --- |
+| Windows x86_64 | Installations-ZIP entpacken und `Jingleplayer.exe` per Doppelklick starten; kein Python erforderlich |
+| macOS arm64 / x86_64 | Zur Architektur passendes ZIP entpacken (arm64 für Apple Silicon, x86_64 für Intel), `Jingleplayer.app` nach Programme kopieren und dort öffnen |
+| Linux x86_64 | tar.gz vollständig entpacken, im Terminal in den Entpackordner wechseln und `./Jingleplayer/Jingleplayer` starten; den gesamten Ordner `Jingleplayer` zusammenhalten |
 
-The dialog also opens the bundled `HELP.md` manual. The production settings dialog does not provide controls for changing the settings-file location or configuring a default audio directory.
+macOS kann das nicht notarisierte Bundle blockieren. Nur einen geprüften Download
+über Finder → Öffnen bzw. die Sicherheitseinstellungen freigeben; keine pauschale
+Deaktivierung von Gatekeeper. Native GUI-/Audioprüfungen auf macOS/Linux stehen aus.
 
-## Audio engine
+## Bedienung und Einstellungen
 
-The pygame mixer is initialized with:
+**Einstellungen** konfiguriert Fadeout, 0–10 sichtbare Buttons je Reihe und
+Buttonhöhe. Mindestens ein Button bleibt sichtbar. Gesamtlautstärke: 0–100 %.
+**Hilfe** öffnet das gebündelte [Benutzerhandbuch](HELP.md).
 
-- 44.1 kHz sample rate
-- signed 16-bit audio
-- stereo output
-- 512-sample buffer
-- 50 mixer channels, matching the maximum persistent slot count
+Daten liegen unter `~/.jingleplayer/`, auf Windows gewöhnlich
+`C:\Users\<Benutzer>\.jingleplayer\`. Bundle und Programmordner dienen nur zum Lesen.
+Settings, Importmedien, Staging und Recovery liegen im Benutzerdatenverzeichnis.
+Es gibt keinen stillen Ausweichordner bei Schreibfehlern.
 
-For implementation and test details, see `AUDIO_ENGINE.md`.
+Anwendungsfassung **1.1.0-rc2**, internes **Settings-Schema 3** und **ZIP-Paketformat 3**
+sind unabhängig. Alte Ordnerpakete verwenden **Paketformat 1 mit Settings-Schema 2**.
+Vor dem ersten tatsächlichen Save einer migrierten Settingsdatei entsteht ein
+bytegenaues `jingleplayer_settings.json.pre-presets.<SHA256>.json`-Backup.
+Version 1.0.0 kann Schema 3 nicht lesen. Beschädigte/neue unbekannte Settings werden
+nicht überschrieben. [Migration und Konflikte](PRESETS.md).
 
-## Settings and safe migration
-
-Settings are stored at:
+## Entwicklung und Tests
 
 ```text
-~/.jingleplayer/jingleplayer_settings.json
-```
-
-On Windows this normally resolves to:
-
-```text
-C:\Users\<username>\.jingleplayer\jingleplayer_settings.json
-```
-
-The current format uses `schema_version` 2. All 50 slot configurations remain persistent independently of how many tiles are visible.
-
-Legacy pre-schema-2 settings are normalized in memory. Merely starting and closing Jingleplayer without a change does not rewrite the legacy file. On the first actual changed save, the original file is preserved byte-for-byte as:
-
-```text
-jingleplayer_settings.pre-pyside6.json
-```
-
-Corrupt or structurally invalid settings are not overwritten. Unsupported future schema versions block startup instead of being replaced. Load and save failures are reported through GUI error dialogs.
-
-No fallback settings directory is used.
-
-## Requirements
-
-Runtime dependencies include PySide6 and pygame:
-
-```powershell
-python -m pip install -r requirements.txt
-```
-
-Install development and test dependencies with:
-
-```powershell
-python -m pip install -r requirements-dev.txt
-```
-
-## Starting from source
-
-From the project directory, run the stable product entry point:
-
-```powershell
+python -m pip install -r requirements.txt -r requirements-dev.txt
 python jingleplayer_app.py
+python -m pytest -q -ra
 ```
 
-## Automated tests
+Produkt-Einstieg: `jingleplayer_app.py`; produktive GUI: `jingleplayer_gui_pyside6.py`;
+Audio/Settings: `jingleplayer_logic.py`. Die Tkinter-GUI ist historisch.
+PyInstaller 6.16.0 ist bereits als Buildwerkzeug vorgegeben; keine zweite Infrastruktur.
+[Audioengine](AUDIO_ENGINE.md), [Changelog](CHANGELOG.md),
+[Release Notes](RELEASE_NOTES_v1.1.0-rc2.md).
 
-Run the complete regression suite with:
+## Bekannte Einschränkungen
 
-```powershell
-python -m pytest -q
-```
-
-The suite covers audio logic, settings persistence and migration, volume behavior, the PySide6 interface, and the product/build entry points. The real audio smoke test remains a separate interactive Windows test.
-
-## Windows build
-
-The authoritative Windows build procedure is:
-
-```powershell
-.\build_windows.ps1
-```
-
-The script runs syntax checks and the automated test suite before creating the windowed onefile application:
-
-```text
-dist\Jingleplayer.exe
-```
-
-The root-level historical `.spec` files are not the authoritative build procedure.
-
-## Changing the application icon
-
-The application icon is:
-
-```text
-assets\jingleplayer.ico
-```
-
-To use another icon:
-
-1. Create or obtain a Windows `.ico` file.
-2. Replace `assets\jingleplayer.ico` with the new file.
-3. Keep the filename `jingleplayer.ico`.
-4. Rebuild the application:
-
-   ```powershell
-   .\build_windows.ps1
-   ```
-
-The resulting executable is:
-
-```text
-dist\Jingleplayer.exe
-```
-
-The same icon file is used by the PySide6 application window and the packaged Windows executable. For good results at different display scales, use a multi-resolution ICO containing common sizes such as 16x16, 32x32, 48x48, 128x128, and 256x256.
-
-Windows may cache executable icons, so File Explorer or the taskbar may temporarily continue to display the previous icon after replacement.
+Automatische Tests nutzen Offscreen-Qt und SDL-Dummytreiber; sie bestätigen keine
+Hardwareaudioqualität oder nativen Dialoge. Windows: laut Phase-18D-Abnahme 9/9
+manuelle Import-/Export-/Audioprüfungen bestanden. Auch die manuellen Windows-
+Funktionstests der Hintergrundbildkorrektur (Stand `3cbe82c`) wurden vom Anwender
+vollständig erfolgreich bestätigt. Eine separate manuelle Abnahme der neu gebauten
+rc2-Archive wurde damit nicht durchgeführt. Der manuelle macOS-GUI-/Audiotest ist
+**ausstehend**. Native macOS-/Linux-GUI- und
+Audioprüfungen sind akzeptiertes Restrisiko, keine durchgeführten Tests.
+Keine Codesignierung/Notarisierung oder garantierte Crash-Durabilität.
+Recovery enthält Settings, keine Sicherung zuvor externer Medien.
