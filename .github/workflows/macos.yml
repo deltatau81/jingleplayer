@@ -55,6 +55,9 @@ jobs:
           lipo -archs "$executable"
           lipo "$executable" -verify_arch arm64
 
+      - name: Native frozen runtime smoke test
+        run: python verify_frozen.py
+
       - name: Package and validate arm64 ZIP
         shell: bash
         run: |
@@ -123,6 +126,9 @@ jobs:
           file "$executable"
           lipo -archs "$executable"
           lipo "$executable" -verify_arch x86_64
+
+      - name: Native frozen runtime smoke test
+        run: python verify_frozen.py
 
       - name: Package and validate x86_64 ZIP
         shell: bash

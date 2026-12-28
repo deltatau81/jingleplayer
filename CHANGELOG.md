@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 – 2026-12-28
+
+- Stabile Veröffentlichung des erfolgreich getesteten v1.1.0-rc2 auf `main`.
+- Windows-Livebetrieb von rc2 laut Anwender erfolgreich, ohne Fehler oder Auffälligkeiten.
+- Zentrale Anwendungsfassung 1.1.0; Windows-Dateiversion 1.1.0.0 ohne Prerelease-Flag,
+  macOS-Bundle- und Anwendungsfassung 1.1.0.
+- Keine zusätzlichen funktionalen Änderungen gegenüber rc2. Settings-Schema 3,
+  ZIP-Paketformat 3 und Unterstützung alter Ordnerpakete bleiben unverändert.
+- Release-Build-Workflow zusätzlich für `main` freigegeben; native Plattformbuilds,
+  Frozen-Smoke-Tests, Archivprüfungen und SHA256 bleiben erhalten.
+- Manuelle macOS- und Linux-GUI-/Audiotests ausstehend; keine Herausgeber-
+  Codesignierung oder macOS-Notarisierung. Bestehende Release Candidates erhalten.
+
+Abnahme, Installation und Einschränkungen: [Release Notes 1.1.0](RELEASE_NOTES_v1.1.0.md).
+
 ## 1.1.0-rc2 – 2026-12-20
 
 - Hintergrundbilder verwenden Contain statt Cover: vollständig sichtbar,

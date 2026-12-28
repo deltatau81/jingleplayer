@@ -1,9 +1,9 @@
 # Jingleplayer
 
 Jingleplayer ist ein Desktop-Soundboard für Jingles, Veranstaltungen, Podcasts und
-Live-Einsätze mit Python, PySide6 und pygame. Version: **1.1.0-rc2**.
-Der Release Candidate wird als **öffentlicher Pre-Release** bereitgestellt:
-[v1.1.0-rc2 und Installationsarchive](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0-rc2).
+Live-Einsätze mit Python, PySide6 und pygame. Version: **1.1.0**.
+Das stabile Release wird öffentlich bereitgestellt:
+[v1.1.0 und Installationsarchive](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0).
 
 ## Funktionen
 
@@ -75,21 +75,21 @@ Die manuell gestartete [Release-Build-Pipeline](.github/workflows/release-build.
 stellt nach erfolgreicher Validierung Archive und SHA256-Dateien als
 GitHub-Actions-Artefakte bereit (14 Tage). Diese Installationsarchive enthalten die
 Anwendung; sie sind von den oben beschriebenen portablen Soundboard-ZIP-Paketen
-zu unterscheiden. Der Release Candidate ist als öffentlicher GitHub-Prerelease v1.1.0-rc2 verfügbar.
+zu unterscheiden. Das stabile GitHub-Release v1.1.0 enthält die geprüften Installationsarchive.
 
 Die historische rc1-Abnahme im [GitHub-Actions-Lauf 44815755125](https://github.com/deltatau81/jingleplayer/actions/runs/44815755125)
 war erfolgreich: alle acht Jobs sowie die Integritäts- und SHA256-Prüfungen der
 vier Release-Archive für Windows x86_64, Linux x86_64, macOS arm64 und macOS x86_64.
-Die rc2-CI-Ergebnisse und Prüfsummen werden im Pre-Release dokumentiert.
+Die finalen CI-Ergebnisse und Prüfsummen werden im stabilen Release dokumentiert.
 Automatisierte Validierung ersetzt keine nativen GUI-/Audioprüfungen.
 
 Alle Builds sind ohne Herausgeberzertifikat; macOS ist nicht notarisiert.
 Architektur, Systemvoraussetzungen, Buildbefehle und Prüfschritte: [RELEASE.md](RELEASE.md).
 
-Im [Pre-Release v1.1.0-rc2](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0-rc2)
+Im [stabilen Release v1.1.0](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0)
 das zur Plattform und Architektur passende Installationsarchiv und seine
 `.sha256`-Datei herunterladen. Alternativ stehen beide im Bereich **Artifacts**
-des zugehörigen rc2-Buildlaufs bereit; dort zunächst den GitHub-Artefaktcontainer
+des zugehörigen Release-Buildlaufs bereit; dort zunächst den GitHub-Artefaktcontainer
 entpacken, um das eigentliche Installationsarchiv und die Prüfsumme zu erhalten.
 Die SHA256-Prüfsumme vor dem Entpacken des Installationsarchivs vergleichen;
 Prüfbefehle stehen in [RELEASE.md](RELEASE.md). Anschließend wie folgt starten:
@@ -115,7 +115,7 @@ Daten liegen unter `~/.jingleplayer/`, auf Windows gewöhnlich
 Settings, Importmedien, Staging und Recovery liegen im Benutzerdatenverzeichnis.
 Es gibt keinen stillen Ausweichordner bei Schreibfehlern.
 
-Anwendungsfassung **1.1.0-rc2**, internes **Settings-Schema 3** und **ZIP-Paketformat 3**
+Anwendungsfassung **1.1.0**, internes **Settings-Schema 3** und **ZIP-Paketformat 3**
 sind unabhängig. Alte Ordnerpakete verwenden **Paketformat 1 mit Settings-Schema 2**.
 Vor dem ersten tatsächlichen Save einer migrierten Settingsdatei entsteht ein
 bytegenaues `jingleplayer_settings.json.pre-presets.<SHA256>.json`-Backup.
@@ -134,7 +134,7 @@ Produkt-Einstieg: `jingleplayer_app.py`; produktive GUI: `jingleplayer_gui_pysid
 Audio/Settings: `jingleplayer_logic.py`. Die Tkinter-GUI ist historisch.
 PyInstaller 6.16.0 ist bereits als Buildwerkzeug vorgegeben; keine zweite Infrastruktur.
 [Audioengine](AUDIO_ENGINE.md), [Changelog](CHANGELOG.md),
-[Release Notes](RELEASE_NOTES_v1.1.0-rc2.md).
+[Release Notes](RELEASE_NOTES_v1.1.0.md).
 
 ## Bekannte Einschränkungen
 
@@ -142,8 +142,10 @@ Automatische Tests nutzen Offscreen-Qt und SDL-Dummytreiber; sie bestätigen kei
 Hardwareaudioqualität oder nativen Dialoge. Windows: laut Phase-18D-Abnahme 9/9
 manuelle Import-/Export-/Audioprüfungen bestanden. Auch die manuellen Windows-
 Funktionstests der Hintergrundbildkorrektur (Stand `3cbe82c`) wurden vom Anwender
-vollständig erfolgreich bestätigt. Eine separate manuelle Abnahme der neu gebauten
-rc2-Archive wurde damit nicht durchgeführt. Der manuelle macOS-GUI-/Audiotest ist
+vollständig erfolgreich bestätigt. Der Anwender bestätigt am 28.12.2026 den
+erfolgreichen Windows-Livebetrieb von v1.1.0-rc2 ohne Fehler oder Auffälligkeiten.
+Eine zusätzliche Live-Abnahme der neuen 1.1.0-Archive liegt damit nicht vor.
+Der manuelle macOS-GUI-/Audiotest ist
 **ausstehend**. Native macOS-/Linux-GUI- und
 Audioprüfungen sind akzeptiertes Restrisiko, keine durchgeführten Tests.
 Keine Codesignierung/Notarisierung oder garantierte Crash-Durabilität.

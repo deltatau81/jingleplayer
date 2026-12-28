@@ -1,4 +1,57 @@
-# Release-Vorbereitung 1.1.0-rc2
+# Stabiles Release 1.1.0
+
+Stand 28.12.2026: Veröffentlichung von `main` mit annotiertem Tag `v1.1.0` als
+stabiles GitHub-Release (kein Pre-Release). Die zentrale Anwendungsfassung ist
+`1.1.0`. [Release Notes](RELEASE_NOTES_v1.1.0.md), [Changelog](CHANGELOG.md).
+
+Der Anwender bestätigt den erfolgreichen Windows-Livebetrieb von v1.1.0-rc2 ohne
+Fehler oder Auffälligkeiten. Keine zusätzlichen funktionalen Änderungen gegenüber
+rc2. Manuelle macOS-GUI-/Audiotests und Linux-Desktop-/Audiotests stehen aus.
+Keine Herausgeber-Codesignierung und keine macOS-Notarisierung; eine mögliche
+Ad-hoc-Signatur ist keine Developer-ID-Signierung. Diese Einschränkungen bleiben
+auch für das stabile Release bestehen.
+
+Der Add/Add-Konflikt in `macos.yml` wurde mit der erweiterten Entwicklungsfassung
+aufgelöst. Die exklusiven main-Commits `d469fb6` und `eeaa7ff` registrierten nur
+Workflows; ihre Schritte bleiben vollständig enthalten. Der Merge-Inhalt entspricht
+exakt dem rc2-Entwicklungsstand. Lokale Merge-Abnahme: **854 bestanden, 2 übersprungen**
+unter Windows/Python 3.13.7; eine bestehende pygame/pkg_resources-Warnung.
+`pip check` erfolgreich. Logs: `build/stable-merge-tests.txt`.
+Die vollständige Suite mit finaler Anwendungsfassung 1.1.0 bestätigt ebenfalls
+**854 bestanden, 2 übersprungen**, eine bestehende Warnung (94,62 Sekunden).
+Log: `build/stable-final-tests.txt`. Workflow-YAML, lokale Dokumentationslinks,
+Bash-/PowerShell-Syntax und `git diff --check` erfolgreich geprüft.
+
+`tests.yml` validiert fünf OS-/Python-Kombinationen. `release-build.yml` ist manuell
+für `main` und weiterhin für `feature/macos-support` freigegeben. Vier native
+Validierungsjobs müssen erfolgreich sein, bevor vier native Builds starten.
+`verify_frozen.py` startet auf jedem nativen Runner aus einem fremden Verzeichnis;
+Offscreen-Qt und SDL-Dummytreiber ersetzen keine Hardwareaudio-/Dialogabnahme.
+`macos.yml` bleibt als separater nativer ARM64-/x86_64-Workflow mit Architektur-,
+Plist-, Archiv- und SHA256-Prüfung erhalten.
+
+Zentrale Versionsmetadaten: Windows numerisch **1.1.0.0**, sichtbare Datei-/
+Produktversion **1.1.0**, kein Prerelease-Flag. macOS CFBundleShortVersionString,
+CFBundleVersion und JingleplayerVersion jeweils **1.1.0**, gesetzt vor Bundlebau
+und Ad-hoc-Signierung. Settings-Schema 3 und Paketformate bleiben unverändert.
+
+| Plattform | Installationsarchiv (zusätzlich jeweils `.sha256`) |
+| --- | --- |
+| Windows x86_64 | `Jingleplayer-1.1.0-Windows-x86_64-unsigned.zip` |
+| macOS arm64 | `Jingleplayer-1.1.0-Darwin-arm64-unsigned.zip` |
+| macOS x86_64 | `Jingleplayer-1.1.0-Darwin-x86_64-unsigned.zip` |
+| Linux x86_64 | `Jingleplayer-1.1.0-Linux-x86_64-unsigned.tar.gz` |
+
+Die abschließenden CI-, Frozen-Smoke-, Archiv- und SHA256-Ergebnisse werden im
+[GitHub-Release-Bericht](https://github.com/deltatau81/jingleplayer/releases/tag/v1.1.0)
+mit Commit- und Laufreferenzen festgehalten. Bestehende Release Candidates,
+Entwicklungsbranch und lokale macOS-Testartefakte bleiben erhalten.
+
+Die folgenden Abschnitte dokumentieren historische Vorbereitungsschritte. Frühere
+Testzahlen, ausstehende Aktionen und Branchbeschränkungen gelten für den jeweils
+genannten historischen Stand; der aktuelle Release-Ablauf steht oben.
+
+## Historische Release-Vorbereitung 1.1.0-rc2
 
 ## Aktueller Release Candidate rc2
 
